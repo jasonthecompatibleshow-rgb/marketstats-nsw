@@ -28,10 +28,14 @@ check:
 report:   ## gearing + top movers using the site's own JS engine
 	node etl/report.js
 
+POSTCODE ?= 2127
+report-pdf:   ## suburb investment report PDF: make report-pdf POSTCODE=2127 [WHITE_LABEL="Acme Mortgage Brokers"]
+	$(PY) etl/generate_report.py $(POSTCODE) $(if $(WHITE_LABEL),--white-label "$(WHITE_LABEL)")
+
 publish:   ## push built web/ to gh-pages (GitHub Pages preview)
 	bash etl/publish_pages.sh
 
 clean:
 	rm -rf data-out web/data
 
-.PHONY: all download data refresh serve screenshots check report publish clean
+.PHONY: all download data refresh serve screenshots check report report-pdf publish clean

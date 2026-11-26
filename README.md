@@ -141,3 +141,10 @@ gate UX tests in demo mode, the live UI against a mocked Supabase API, and a smo
 
 See **LAUNCH.md** for the Supabase redirect URLs and custom SMTP setup.
 
+
+## Suburb Investment Report (PDF product)
+
+`make report-pdf POSTCODE=2127` (or `python3 etl/generate_report.py 2127 [--white-label "Acme Mortgage Brokers" --client "Name"] [--key U2]`)
+renders an A4 report from `web/data/` only: investor snapshot, bedroom-matched yield matrix, 9-year trends, cash-flow &
+gearing stress test (rate × LVR), peer benchmarking, Census + AIHW context, methodology & disclaimer. Output: `reports/`.
+Competitor report teardown: `docs/competitor-reports.md`.

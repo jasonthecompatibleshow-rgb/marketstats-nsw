@@ -3,3 +3,5 @@ data-raw/
 data-out/
 web/data/
 __pycache__/
+reports/*.html
+reports/qa*/
