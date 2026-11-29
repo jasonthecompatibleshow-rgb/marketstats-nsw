@@ -194,8 +194,27 @@ function renderOverview(r) {
       <span>Population</span><b>${r.c_pop?.toLocaleString('en-AU') ?? '–'}</b><span>Median age</span><b>${r.c_age ?? '–'}</b>
       <span>Median household income</span><b>${money(r.c_hhinc)}/wk</b><span>Median rent paid (2021)</span><b>${money(r.c_rent)}/wk</b>
       <span>Average household size</span><b>${r.c_hhsize ?? '–'}</b><span>Rental bonds held now</span><b>${r.held?.toLocaleString('en-AU') ?? '–'}</b></div></div>
+    <div class="p-sec" id="planSnap"></div>
     <div class="p-sec" id="sa2ctx"></div>`;
-  aihwSection(selected);
+  aihwSection(selected); planningSection(selected);
+}
+
+// ---------- planning snapshot (area-based, indicative) ----------
+const ovLines = (pt) => { const l = MSOverlays.describe(pt); return l.length ? `<div class="ov-tip">${l.map((x) => `<div>${x}</div>`).join('')}</div>` : ''; };
+let PLAN = null;
+async function planningSection(poa) {
+  try { PLAN = PLAN || await HM.load('data/planning.json'); } catch (e) { return; }
+  const el = $('planSnap'); if (!el || selected !== poa) return;
+  const P = PLAN.poa[poa];
+  if (!P || !P.z) { el.innerHTML = '<h3>Planning snapshot</h3><div class="empty">No zoning data for this postcode.</div>'; return; }
+  const z = Object.entries(P.z).sort((a, b) => b[1] - a[1]), tot = z.reduce((s, [, v]) => s + v, 0);
+  const bar = `<div class="snap-bar">${z.map(([g, v]) => `<span style="flex:${v};background:${PLAN.gcol[g]}" title="${PLAN.groups[g]} ${v}%"></span>`).join('')}${tot < 99 ? `<span style="flex:${100 - tot}" class="snap-none" title="Unzoned / roads / not mapped"></span>` : ''}</div>`;
+  const rows = z.filter(([, v]) => v >= 1).slice(0, 6).map(([g, v]) => `<span><i class="ov-sw" style="background:${PLAN.gcol[g]}"></i>${PLAN.groups[g]}</span><b>${v < 1 ? '<1' : Math.round(v)}%</b>`).join('');
+  const haz = `<div class="kv snap-haz"><span><i class="ov-sw" style="background:#1d4ed8"></i>Flood planning area (LEP map)</span><b>${P.f ? (P.f < 1 ? '<1' : Math.round(P.f)) + '%' : 'none mapped'}</b>
+    <span><i class="ov-sw" style="background:#e0261b"></i>Bush fire prone land (incl. buffer)</span><b>${P.b ? (P.b < 1 ? '<1' : Math.round(P.b)) + '%' : 'none mapped'}</b></div>`;
+  el.innerHTML = `<h3>Planning snapshot</h3>${bar}<div class="kv snap-kv">${rows}</div>
+    <div style="margin-top:10px">${member() ? haz : MSAuth.lock(haz, { title: 'Flood & bush fire share', text: 'Free account: share of this postcode in flood planning areas and bush fire prone land.', reason: 'Create a free account to see flood and bush fire overlays.' })}</div>
+    <div class="caveat">Share of the postcode's land area, from NSW Planning Portal zoning and flood maps and NSW RFS Bush Fire Prone Land (${PLAN.meta.zoning.downloaded}). Area-based and indicative only: it says nothing about any one property. Check a Section 10.7 planning certificate before relying on it. Turn on <b>Planning layers</b> on the map to see where.</div>`;
 }
 
 // ---------- trends ----------
@@ -306,7 +325,7 @@ function select(poa, fly = true, title = null) {
   if (isMobile()) $('panel').classList.add('peek');
 }
 function syncUrl() {
-  const p = { m: state.m, d: state.d, b: state.b }; if (selected) { p.p = selected; p.tab = state.tab; } if (qi != null && qi < lastQ()) p.qi = qi;
+  const p = { m: state.m, d: state.d, b: state.b }; if (selected) { p.p = selected; p.tab = state.tab; } if (qi != null && qi < lastQ()) p.qi = qi; const ov = window.MSOverlays && MSOverlays.param(); if (ov) p.ov = ov;
   history.replaceState(null, '', '?' + new URLSearchParams(p));
 }
 
@@ -353,6 +372,7 @@ function buildMap() {
   map.on('load', async () => {
     if (isMobile()) document.querySelectorAll('.maplibregl-ctrl-attrib').forEach((el) => el.classList.remove('maplibregl-compact-show'));
     HM.addPostcodes(map);
+    MSOverlays.attach(map);
     await recolour();
     if (selected) map.setFilter('pc-sel', ['==', ['get', 'poa'], selected]);
     window.mapReady = true;
@@ -368,14 +388,18 @@ function buildMap() {
     let extra = '';
     if (def.computed) { const res = typicalResult(r); v = res ? (def.key === 'cash' ? res.weekly : res.taxableWeekly) : null; if (res && def.key === 'gearing') { const be = breakEvenFor(r); extra = be == null ? '' : `<span class="faint">Break-even rate ${pct(be, 2)} vs ${pct(assumptions().rate, 2)}</span>`; } }
     map.getCanvas().style.cursor = 'pointer';
-    tip.innerHTML = `<b>${r.names.slice(0, 2).join(', ') || 'Postcode'} · ${poa}</b>${v == null ? '<span class="faint">No data</span>' : def.fmt(v)}${def.low && r[def.low] ? ' <span class="faint">(small sample)</span>' : ''}${extra}`;
+    tip.innerHTML = `<b>${r.names.slice(0, 2).join(', ') || 'Postcode'} · ${poa}</b>${v == null ? '<span class="faint">No data</span>' : def.fmt(v)}${def.low && r[def.low] ? ' <span class="faint">(small sample)</span>' : ''}${extra}${ovLines(e.point)}`;
     tip.style.left = Math.min(e.point.x + 16, innerWidth - 270) + 'px'; tip.style.top = e.point.y + 16 + 'px'; tip.classList.remove('hidden');
   });
   map.on('mouseleave', 'pc-fill', () => {
     if (hoverId) map.setFeatureState({ source: 'pc', sourceLayer: 'postcodes', id: hoverId }, { hover: false });
     hoverId = null; tip.classList.add('hidden'); map.getCanvas().style.cursor = '';
   });
-  map.on('click', 'pc-fill', (e) => { titleOverride = null; select(e.features[0].properties.poa, false); });
+  map.on('click', 'pc-fill', (e) => {
+    titleOverride = null; select(e.features[0].properties.poa, false);
+    const lines = MSOverlays.describe(e.point);
+    if (isMobile() && lines.length) new maplibregl.Popup({ closeButton: true, maxWidth: '280px', className: 'ov-pop' }).setLngLat(e.lngLat).setHTML(`<div class="ov-tip">${lines.map((l) => `<div>${l}</div>`).join('')}</div>`).addTo(map);
+  });
 }
 
 async function init() {
@@ -383,7 +407,7 @@ async function init() {
   HM.initTheme(() => { window.mapReady = false; buildMap(); if (selected) renderPanel(selected, false); });
   [STATS, META, CFG] = await Promise.all(['data/stats.json', 'data/meta.json', 'data/config.json'].map(HM.load));
   await MSAuth.ready;
-  MSAuth.onAuthChange(() => { applyGates(); if (map && map.isStyleLoaded()) recolour(false); if (selected) renderPanel(selected, false); });
+  MSAuth.onAuthChange(() => { applyGates(); MSOverlays.refresh(); if (map && map.isStyleLoaded()) recolour(false); if (selected) renderPanel(selected, false); });
   const t = $('time'); t.max = lastQ(); t.value = qi ?? lastQ();
   t.addEventListener('input', () => { qi = +t.value; recolourSoon(false); });
   $('play').addEventListener('click', () => {
@@ -396,6 +420,7 @@ async function init() {
   if (isMobile()) $('filters').classList.add('collapsed');
   $('handle').addEventListener('click', () => $('panel').classList.toggle('peek'));
   setupSearch();
+  MSOverlays.mount($('overlays')); window.MSOverlaysChanged = syncUrl;
   buildMap();
   if (state.p && STATS[state.p]) map.once('load', () => select(state.p));
 }

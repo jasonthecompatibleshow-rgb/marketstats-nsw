@@ -21,7 +21,7 @@
   <section class="page-head"><div class="eyebrow">Data sources &amp; methodology</div><h1>Where every number comes from</h1>
     <p class="muted lead">MarketStats only uses official datasets whose licences allow commercial reuse, and it publishes how each figure is calculated. Current build: rents <span data-k="rent_period">–</span>, sales <span data-k="sales_period">–</span>, rate <span data-k="rate">–</span> (<span data-k="rate_date">–</span>).</p></section>
   <article class="doc" style="max-width:1000px">
-    <div class="toc"><a href="#sources">Sources &amp; attribution</a><a href="#aihw">AIHW indicators</a><a href="#excluded">What we don't use</a><a href="#rents">Rents &amp; prices</a><a href="#trends">Trends</a><a href="#yield">Yield</a><a href="#gearing">Gearing</a><a href="#geo">Geography</a></div>
+    <div class="toc"><a href="#sources">Sources &amp; attribution</a><a href="#aihw">AIHW indicators</a><a href="#excluded">What we don't use</a><a href="#rents">Rents &amp; prices</a><a href="#trends">Trends</a><a href="#yield">Yield</a><a href="#gearing">Gearing</a><a href="#planning">Planning layers</a><a href="#geo">Geography</a></div>
 
     <h2 id="sources">Sources, licences and attribution</h2>
     <div class="card scroll-x" style="padding:6px 10px"><table class="t src-table">
@@ -41,6 +41,12 @@
       <tr><td><b>Australian Institute of Health and Welfare</b><br><a href="https://www.aihw.gov.au/reports/housing-assistance/housing-assistance-in-australia-2026/data" target="_blank" rel="noopener">Housing assistance in Australia 2026</a>, data tables (released 23 June 2026; households tables reissued 30 June 2026)</td>
         <td>Rent Assistance rental stress and recipients (tables CRA.9, CRA.2b); social housing share of households (SOCIALSHARE.1); public housing waitlist (HOUSEHOLDS.28); social housing dwellings (DWELLINGS.2)</td><td>NSW state, Australia, SA2 (CRA.2b only)</td>
         <td><a href="https://www.aihw.gov.au/copyright" target="_blank" rel="noopener">CC BY 4.0</a></td><td>Based on Australian Institute of Health and Welfare material. Rent Assistance tables: AIHW analysis of Department of Social Services data. SOCIALSHARE.1: based on Australian Institute of Health and Welfare; Australian Bureau of Statistics material.</td></tr>
+      <tr><td><b>NSW Department of Planning, Housing and Infrastructure</b><br>NSW Planning Portal EPI datasets: <a href="https://data.nsw.gov.au/data/dataset/environment-planning-instrument-local-environmental-plan-land-zoning" target="_blank" rel="noopener">Land Zoning</a>, <a href="https://data.nsw.gov.au/data/dataset/epi-flood" target="_blank" rel="noopener">Flood</a>, <a href="https://data.nsw.gov.au/data/dataset/environmental-planning-instrument-heritage-her" target="_blank" rel="noopener">Heritage</a></td>
+        <td>Planning layers on the map (land zoning, LEP flood planning areas, heritage items and conservation areas) and the postcode Planning snapshot</td><td>Land parcels / LEP map polygons, NSW-wide</td>
+        <td><a href="https://www.planningportal.nsw.gov.au/copyright-and-disclaimer" target="_blank" rel="noopener">CC BY 4.0</a></td><td>© State of New South Wales and Department of Planning, Housing and Infrastructure <span data-plan="year">2026</span>. Modified (simplified into web map tiles; area shares calculated).</td></tr>
+      <tr><td><b>NSW Rural Fire Service</b><br><a href="https://data.nsw.gov.au/data/dataset/bush-fire-prone-land" target="_blank" rel="noopener">NSW Bush Fire Prone Land</a> (certified council maps, as served by the NSW Planning Portal)</td>
+        <td>Bush fire prone land layer (Vegetation Categories 1, 2, 3 and Vegetation Buffer) and the postcode Planning snapshot</td><td>NSW-wide</td>
+        <td><a href="https://datasets.seed.nsw.gov.au/dataset/bush-fire-prone-land" target="_blank" rel="noopener">CC BY 4.0</a></td><td>© State of New South Wales (NSW Rural Fire Service), Bush Fire Prone Land. Modified (simplified into web map tiles; area shares calculated).</td></tr>
       <tr><td><b>Land tax parameters</b><br><a href="https://www.revenue.nsw.gov.au/taxes-duties-levies-royalties/land-tax" target="_blank" rel="noopener">Revenue NSW: land tax</a></td>
         <td>Only the published general threshold (<span data-k="lt_threshold">–</span>) and rate, entered as calculator inputs. No Revenue NSW content is reproduced.</td><td>NSW</td>
         <td><a href="https://www.revenue.nsw.gov.au/terms" target="_blank" rel="noopener">Revenue NSW terms</a> (website material is not CC licensed)</td><td>Linked for reference only.</td></tr>
@@ -88,6 +94,18 @@
       <li>The gearing map colours postcodes by how far the weekly tax result is above or below zero, so you can see how deeply negative each area is.</li>
     </ul>
     <p>Every assumption can be changed in the calculator on the map. See the <a href="disclaimer.html#gearing">disclaimer</a> for limits.</p>
+
+    <h2 id="planning">Planning layers (zoning, flood, bush fire, heritage)</h2>
+    <p>The map's <strong>Planning layers</strong> come from NSW Government open data, downloaded from the NSW Planning Portal's public ArcGIS services (<code>mapprod3.environment.nsw.gov.au … ePlanning</code>) on <span data-plan="downloaded">–</span> and converted into our own vector map tiles. We don't stream the government's map servers to your browser: they aren't set up as a tile cache, and self-hosting keeps the site fast and independent.</p>
+    <ul>
+      <li><strong>Land zoning</strong> (<span data-plan="n_zoning">–</span> polygons): the land use zone under each council's Local Environmental Plan (or other environmental planning instrument), coloured with the Planning Portal's official zone colours. Hover or tap to see the zone code, name and plan. Shown from zoom 10. Open to everyone.</li>
+      <li><strong>Flood planning</strong> (<span data-plan="n_flood">–</span> polygons): the "Flood Planning Area" maps adopted in LEPs. <strong>Only councils that publish a flood planning map in their LEP appear.</strong> Since July 2021 many councils apply flood controls by clause, DCP or their own flood studies instead, so an unshaded area is not evidence of no flood risk. Free account.</li>
+      <li><strong>Bush fire prone land</strong> (<span data-plan="n_bushfire">–</span> polygons): NSW RFS-certified maps showing Vegetation Category 1, 2 and 3 land and the surrounding Vegetation Buffer (100 m for Category 1, 30 m for Categories 2 and 3). Free account.</li>
+      <li><strong>Heritage</strong> (<span data-plan="n_heritage">–</span> polygons): heritage items and heritage conservation areas listed in LEPs. Shown from zoom 12. Free account.</li>
+      <li>Shapes are <strong>simplified</strong> for the web (by a few metres at street level, more when zoomed out), so edges won't match a lot boundary exactly.</li>
+      <li>The <strong>Planning snapshot</strong> in each postcode panel is the share of the postcode's land area in each zone group, in mapped flood planning areas and in bush fire prone land (including buffer). It is area-based and indicative, and says nothing about any one property.</li>
+    </ul>
+    <p><strong>Indicative only.</strong> Planning controls change, the published datasets can lag the legal maps, and other controls (state policies, DCPs, council flood studies, easements) aren't shown. Before buying or relying on anything here, get a <strong>Section 10.7 planning certificate</strong> from the council and check the <a href="https://www.planningportal.nsw.gov.au/spatialviewer/" target="_blank" rel="noopener">NSW Planning Portal Spatial Viewer</a>. See the <a href="disclaimer.html#planning">disclaimer</a>.</p>
 
     <h2 id="geo">Geography</h2>
     <p>Postcodes are ABS 2021 Postal Areas, matched to DCJ postcodes. Suburb names are 2021 Suburbs and Localities that overlap each postcode by at least a small share of their area, ordered by Census population. SA2 overlaps for AIHW data use the same boundary files, projected to equal-area (EPSG:3577), and list SA2s covering at least 5% of the postcode.</p>

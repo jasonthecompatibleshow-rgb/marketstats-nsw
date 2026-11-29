@@ -45,12 +45,15 @@ jobs:
       - name: Refresh data (latest DCJ quarter, RBA rate, AIHW) and rebuild
         run: make refresh
 
+      - name: Planning overlays (NSW Planning Portal zoning / flood / heritage, NSW RFS bush fire; CC BY 4.0)
+        run: make planning-refresh
+
       - name: Sanity check
         run: make check
 
       - name: Verify build output
         run: |
-          test -s web/data/stats.json && test -s web/data/meta.json && test -s web/data/postcodes.pmtiles
+          test -s web/data/stats.json && test -s web/data/meta.json && test -s web/data/postcodes.pmtiles && test -s web/data/planning-zoning.pmtiles && test -s web/data/planning-hazard.pmtiles
           python -c "import json;m=json.load(open('web/data/meta.json'));print('rent quarter',m.get('rent_q'),'tiles',m.get('tiles'))"
 
       - name: Deploy to Cloudflare Pages

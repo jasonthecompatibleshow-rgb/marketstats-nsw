@@ -21,6 +21,38 @@ Downloaded / verified **25 Nov 2026** (AEDT). History, RBA and APRA added 25 Nov
 | **AIHW – Housing assistance in Australia 2026**, data tables: Financial assistance | CRA.9 (CRA income units by rental stress, NSW & Australia, 2016–2025) → rental stress share and recipient counts; CRA.2b (CRA income units by SA2 2021, June 2023–2025) → SA2 context per postcode | https://www.aihw.gov.au/getmedia/d9baced2-f3c5-4055-a1a0-37b16db824b4/AIHW-HOU-345-Data-tables-Financial-assistance.xlsx | CC BY 4.0 (see AIHW licence below) | Released 23 Jun 2026; annual, at last Friday in June |
 | AIHW – Housing assistance in Australia 2026: Social housing households | SOCIALSHARE.1 (social housing households and all households, 2008–2025) → share calculated by us; HOUSEHOLDS.28 (public housing waitlist, 2014–2025) | https://www.aihw.gov.au/getmedia/0bee19af-29d5-4aab-b910-915346e0aac7/AIHW-HOU-345-Data-tables-Social-housing-households.xlsx | CC BY 4.0 | Reissued 30 Jun 2026; at 30 June |
 | AIHW – Housing assistance in Australia 2026: Social housing dwellings | DWELLINGS.2 (social housing dwellings, all programs) | https://www.aihw.gov.au/getmedia/81fea47e-962b-4b02-8a06-4712bd97aa78/AIHW-HOU-345-Data-tables-Social-housing-dwellings.xlsx | CC BY 4.0 | Released 23 Jun 2026; at 30 June |
+| **NSW DPHI – EPI Land Zoning** (NSW Planning Portal) | Map overlay "Land zoning" (zone code, name, LEP; official zone colours from the Portal's `land_zoning_rgb_hex_codes.xlsx`), postcode Planning snapshot | Dataset: https://data.nsw.gov.au/data/dataset/environment-planning-instrument-local-environmental-plan-land-zoning  Service used: https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/ePlanning/Planning_Portal_Principal_Planning/MapServer/19 | **CC BY 4.0** (dataset metadata "Use constraints"; Portal copyright page https://www.planningportal.nsw.gov.au/copyright-and-disclaimer). Attribution: "© State of New South Wales and Department of Planning, Housing and Infrastructure [year]" | 70,644 polygons, downloaded 29 Nov 2026 (AEDT); data.nsw record modified 1 Oct 2026 |
+| **NSW DPHI – EPI Flood** (Flood Planning Map) | Map overlay "Flood planning", postcode snapshot (% of area) | https://data.nsw.gov.au/data/dataset/epi-flood  Service: https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/ePlanning/Planning_Portal_Hazard/MapServer/230 | **CC BY 4.0** (as above) | 629 polygons, downloaded 29 Nov 2026. Only LEPs with a mapped flood planning area; councils have owned flood mapping since 14 Jul 2021, so coverage is partial |
+| **NSW DPHI – EPI Heritage (HER)** | Map overlay "Heritage" (items + conservation areas) | https://data.nsw.gov.au/data/dataset/environmental-planning-instrument-heritage-her  Service: https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/ePlanning/Planning_Portal_Principal_Planning/MapServer/16 | **CC BY 4.0** (as above) | ~40,400 polygons, downloaded 29 Nov 2026 |
+| **NSW Rural Fire Service – NSW Bush Fire Prone Land** | Map overlay "Bush fire prone land" (Vegetation Category 1/2/3 + Vegetation Buffer), postcode snapshot | https://data.nsw.gov.au/data/dataset/bush-fire-prone-land (SEED: https://datasets.seed.nsw.gov.au/dataset/bush-fire-prone-land)  Service: https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/ePlanning/Planning_Portal_Hazard/MapServer/229 | **CC BY 4.0** (SEED/data.nsw licence field, publisher NSW RFS). Attribution: "© State of New South Wales (NSW Rural Fire Service)" | 227,131 polygons, downloaded 29 Nov 2026; data.nsw record modified 2 Oct 2026 |
+
+## Planning layers: licence, delivery and caveats (verified 29 Nov 2026, AEDT)
+
+* **Licence**: every layer is CC BY 4.0 (dataset "Use constraints": "This data is provided under a Creative Commons
+  Attribution 4.0 licence … Attribute 'NSW Department of Planning, Housing and Infrastructure'"; Bush Fire Prone Land is
+  CC BY 4.0 with NSW RFS as publisher). The Planning Portal copyright page says Department material is CC BY 4.0
+  unless stated otherwise, excluding logos, coats of arms, third-party material and legislation. We use none of those.
+  Commercial use is allowed with attribution and without implying endorsement.
+* **Attribution shown**: on the map (MapLibre attribution control for each overlay source), in the site footer,
+  on the Data & method page (`data.html#sources`, `#planning`), and in the Disclaimer (`disclaimer.html#planning`).
+* **Delivery: self-hosted vector tiles, not live government tiles.** The ePlanning MapServers support `Query`
+  (GeoJSON, max 2,000 records per request) and dynamic `export`, but are not cached tile services
+  (`singleFusedMapCache: false`, `exportTilesAllowed: false`). The CC BY licence would allow live use, but there is no
+  SLA, dynamic export is slow, and hot-linking would push our traffic onto a government server. So
+  `etl/planning_download.py` downloads the features once (by object id, 4 parallel requests, auto-splitting pages
+  the server rejects), and `etl/planning_build.py` builds PMTiles with tippecanoe. Run `make planning`.
+* **Files** (each kept below Cloudflare Pages' 25 MiB per-file limit): `web/data/planning-zoning.pmtiles` (z10–14),
+  `web/data/planning-hazard.pmtiles` (flood + bush fire, z9–14), `web/data/planning-heritage.pmtiles` (z12–15),
+  `web/data/planning.json` (download dates/counts + per-postcode area shares). Tiles over-zoom beyond their max zoom.
+* **Gating**: zoning is visible to everyone; flood, bush fire and heritage need a free account (same `MSAuth` gate
+  as the rest of the map; UI-level only, since the tiles are open data in a public folder).
+* **Caveats**: indicative only. Shapes are simplified; datasets can lag the legal LEP maps; flood planning areas only
+  exist where the LEP maps them (many councils use clauses/DCPs/own flood studies); other controls (SEPPs, DCPs,
+  easements) are not shown. Users are told to obtain a Section 10.7 planning certificate and check the Planning Portal.
+* **Skipped**: Height of Buildings, Floor Space Ratio and Minimum Lot Size (same CC BY 4.0 licence and service, so
+  legally fine) are not built yet to keep the first release small; they are easy to add to `planning_download.py`.
+  Council-specific flood studies on the NSW Flood Data Portal are excluded because many carry "Licence Specified by
+  Agency" terms rather than CC BY.
 
 ## AIHW: licence, attribution and exclusions (verified 26 Nov 2026, AEDT)
 

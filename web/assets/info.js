@@ -18,6 +18,14 @@
     };
     document.querySelectorAll('[data-k]').forEach((el) => { if (v[el.dataset.k] != null) el.textContent = v[el.dataset.k]; });
   }
+  if (document.querySelector('[data-plan]')) {
+    try {
+      const P = await HM.load('data/planning.json'), m = P.meta, fmt = (d) => new Date(d).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+      const v = { downloaded: fmt(m.zoning.downloaded), year: m.zoning.downloaded.slice(0, 4), n_zoning: m.zoning.count.toLocaleString('en-AU'), n_flood: m.flood.count.toLocaleString('en-AU'),
+        n_bushfire: m.bushfire.count.toLocaleString('en-AU'), n_heritage: m.heritage.count.toLocaleString('en-AU') };
+      document.querySelectorAll('[data-plan]').forEach((el) => { if (v[el.dataset.plan] != null) el.textContent = v[el.dataset.plan]; });
+    } catch (e) { console.warn('planning data not built', e); }
+  }
   if (A && $('aihwCtx')) { $('aihwCtx').innerHTML = HM.aihwCards(A); $('aihwNote').innerHTML = HM.AIHW_NOTE(A); }
   if (location.hash) { const t = document.querySelector(location.hash); t && t.scrollIntoView(); }
   window.pageReady = true;
